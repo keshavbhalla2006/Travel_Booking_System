@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Wanderlust Travel Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --shadow-medium: 0 20px 40px rgba(0, 0, 0, 0.1);
+            --shadow-heavy: 0 30px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                    radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                    radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            z-index: -2;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .particle:nth-child(1) { top: 20%; left: 20%; animation-delay: 0s; }
+        .particle:nth-child(2) { top: 60%; left: 90%; animation-delay: 2s; }
+        .particle:nth-child(3) { top: 80%; left: 10%; animation-delay: 4s; }
+        .particle:nth-child(4) { top: 30%; left: 70%; animation-delay: 1s; }
+        .particle:nth-child(5) { top: 70%; left: 30%; animation-delay: 3s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) opacity(0.4); }
+            50% { transform: translateY(-20px) opacity(0.8); }
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            box-shadow: var(--shadow-medium);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-heavy);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .dashboard-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .brand-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #f8f9ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Buttons */
+        .btn {
+            border-radius: 14px;
+            font-weight: 600;
+            padding: 12px 24px;
+            border: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-gradient);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+            color: white;
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 12px 35px rgba(79, 172, 254, 0.5);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger-gradient);
+            box-shadow: 0 8px 25px rgba(250, 112, 154, 0.4);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 12px 35px rgba(250, 112, 154, 0.5);
+            color: white;
+        }
+
+        .btn-outline-danger {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-outline-danger:hover {
+            background: rgba(250, 112, 154, 0.2);
+            border-color: rgba(250, 112, 154, 0.5);
+            color: white;
+        }
+
+        /* Form Controls */
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-label {
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Cards Content */
+        .card-header {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-title {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        /* Tables */
+        .table {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            color: white;
+        }
+
+        .table th {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 18px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table td {
+            border: none;
+            padding: 18px;
+            color: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.01);
+            transition: all 0.3s ease;
+        }
+
+        /* Alerts */
+        .alert {
+            border-radius: 16px;
+            border: none;
+            padding: 20px 25px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, rgba(67, 233, 123, 0.2), rgba(56, 249, 215, 0.2));
+            border: 1px solid rgba(67, 233, 123, 0.3);
+            color: #e6fffa;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, rgba(250, 112, 154, 0.2), rgba(254, 225, 64, 0.2));
+            border: 1px solid rgba(250, 112, 154, 0.3);
+            color: #fed7d7;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 35px;
+            margin: 30px 0;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            position: relative;
+            overflow: visible; /* Changed from hidden to visible */
+        }
+
+        .search-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: shimmer 4s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+
+        .search-title {
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Autocomplete */
+        .autocomplete-container {
+            position: relative;
+            z-index: 100; /* Added higher z-index */
+        }
+
+        .autocomplete-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.98); /* Increased opacity */
+            backdrop-filter: blur(25px); /* Increased blur */
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.4); /* Stronger border */
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2); /* Stronger shadow */
+            max-height: 250px; /* Increased height */
+            overflow-y: auto;
+            margin-top: 8px; /* Increased margin */
+            display: none; /* Initially hidden */
+        }
+
+        .autocomplete-suggestions::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .autocomplete-suggestions::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 3px;
+        }
+
+        .autocomplete-suggestions::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 3px;
+        }
+
+        .suggestion-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            color: var(--text-primary);
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        /* Flight Results */
+        .flight-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 15px 0;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+
+        .flight-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .flight-route {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .flight-details {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.95rem;
+        }
+
+        .flight-price {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #4facfe;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Status badges */
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-confirmed {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+
+        .status-cancelled {
+            background: linear-gradient(135deg, #fa709a, #fee140);
+            color: white;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .brand-title {
+                font-size: 2rem;
+            }
+
+            .glass-card {
+                margin: 10px 0;
+            }
+
+            .search-section {
+                padding: 20px;
+            }
+
+            .card-body {
+                padding: 20px;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-gradient);
+        }
+    </style>
+</head>
+<body>
+<!-- Floating particles -->
+<div class="particle"></div>
+<div class="particle"></div>
+<div class="particle"></div>
+<div class="particle"></div>
+<div class="particle"></div>
+
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="brand-title">
+                <div>
+                    <div>Wanderlust</div>
+                    <small style="font-size: 0.6em;">Travel Dashboard</small>
+                </div>
+            </div>
+            <form th:action="@{/auth/logout}" method="post">
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Metro Booking Section -->
+    <div class="glass-card mb-4">
+        <div class="card-header">
+            <h4 class="card-title">
+                <i class="fas fa-subway"></i>
+                Metro Ticket Booking
+            </h4>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/dashboard/metro/book}" method="post" th:object="${bookingRequest}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="fromStationId" class="form-label">
+                            <i class="fas fa-map-marker-alt me-2"></i>From Station
+                        </label>
+                        <select class="form-select" id="fromStationId" th:field="*{fromStationId}">
+                            <option value="" disabled selected>Select departure station</option>
+                            <option th:each="station : ${stations}"
+                                    th:value="${station.id}"
+                                    th:text="${station.name + ' (' + station.line + ')'}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="toStationId" class="form-label">
+                            <i class="fas fa-flag-checkered me-2"></i>To Station
+                        </label>
+                        <select class="form-select" id="toStationId" th:field="*{toStationId}">
+                            <option value="" disabled selected>Select destination station</option>
+                            <option th:each="station : ${stations}"
+                                    th:value="${station.id}"
+                                    th:text="${station.name + ' (' + station.line + ')'}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-ticket-alt me-2"></i>Book Metro Ticket
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Alert -->
+    <div th:if="${successBooking}" class="alert alert-success">
+        <i class="fas fa-check-circle me-2"></i>
+        <strong>Booking Confirmed!</strong><br>
+        <i class="fas fa-route me-2"></i>
+        <span th:text="${successBooking.fromStationName}"></span>
+        <i class="fas fa-arrow-right mx-2"></i>
+        <span th:text="${successBooking.toStationName}"></span>
+    </div>
+
+    <!-- User's Metro Bookings -->
+    <div class="glass-card">
+        <div class="card-header">
+            <h4 class="card-title">
+                <i class="fas fa-history"></i>
+                Your Metro Bookings
+            </h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th><i class="fas fa-map-marker-alt me-2"></i>From</th>
+                        <th><i class="fas fa-flag-checkered me-2"></i>To</th>
+                        <th><i class="fas fa-calendar me-2"></i>Booked At</th>
+                        <th><i class="fas fa-info-circle me-2"></i>Status</th>
+                        <th><i class="fas fa-cogs me-2"></i>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="booking : ${bookings}">
+                        <td>
+                            <i class="fas fa-circle text-info me-2"></i>
+                            <span th:text="${booking.fromStationName}"></span>
+                        </td>
+                        <td>
+                            <i class="fas fa-circle text-success me-2"></i>
+                            <span th:text="${booking.toStationName}"></span>
+                        </td>
+                        <td th:text="${#temporals.format(booking.createdAt, 'dd MMM yyyy HH:mm')}"></td>
+                        <td>
+                            <span class="status-badge status-confirmed" th:text="${booking.status}"></span>
+                        </td>
+                        <td>
+                            <form th:action="@{/dashboard/metro/cancel/{id}(id=${booking.id})}" method="post" style="display: inline;">
+                                <input type="hidden" name="_method" value="delete"/>
+                                <button type="submit" class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Are you sure you want to cancel this booking?')">
+                                    <i class="fas fa-times me-1"></i>Cancel
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flight Search Section -->
+    <div class="search-section">
+        <h3 class="search-title">
+            <i class="fas fa-plane-departure"></i>
+            Flight Search & Booking
+        </h3>
+        <form action="/dashboard/flights/search" method="get">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="originInput" class="form-label">
+                        <i class="fas fa-plane-departure me-2"></i>From
+                    </label>
+                    <div class="autocomplete-container">
+                        <input type="text" id="originInput" name="origin" class="form-control"
+                               placeholder="Origin city or airport" required autocomplete="off">
+                        <div id="originSuggestions" class="autocomplete-suggestions"></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="destinationInput" class="form-label">
+                        <i class="fas fa-plane-arrival me-2"></i>To
+                    </label>
+                    <div class="autocomplete-container">
+                        <input type="text" id="destinationInput" name="destination" class="form-control"
+                               placeholder="Destination city or airport" required autocomplete="off">
+                        <div id="destinationSuggestions" class="autocomplete-suggestions"></div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label for="dateInput" class="form-label">
+                        <i class="fas fa-calendar me-2"></i>Date
+                    </label>
+                    <input type="date" id="dateInput" name="date" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                    <label for="adultsInput" class="form-label">
+                        <i class="fas fa-users me-2"></i>Adults
+                    </label>
+                    <input type="number" id="adultsInput" name="adults" class="form-control" min="1" value="1" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-success d-block w-100">
+                        <i class="fas fa-search me-2"></i>Search
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Flight Results -->
+    <div th:if="${flights != null and !flights.isEmpty()}" class="glass-card">
+        <div class="card-header">
+            <h4 class="card-title">
+                <i class="fas fa-plane me-2"></i>
+                Available Flights
+            </h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th><i class="fas fa-plane me-2"></i>Airline</th>
+                        <th><i class="fas fa-route me-2"></i>Route</th>
+                        <th><i class="fas fa-clock me-2"></i>Departure</th>
+                        <th><i class="fas fa-clock me-2"></i>Arrival</th>
+                        <th><i class="fas fa-rupee-sign me-2"></i>Price</th>
+                        <th><i class="fas fa-ticket-alt me-2"></i>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="flight : ${flights}">
+                        <td>
+                            <strong th:text="${flight['airline']}">AI</strong>
+                        </td>
+                        <td>
+                            <div class="flight-route">
+                                <span th:text="${flight['origin']}">DEL</span>
+                                <i class="fas fa-arrow-right mx-2"></i>
+                                <span th:text="${flight['destination']}">BOM</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="flight-details">
+                                <i class="fas fa-plane-departure me-2"></i>
+                                <span th:text="${flight['departureTime']}">06:00</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="flight-details">
+                                <i class="fas fa-plane-arrival me-2"></i>
+                                <span th:text="${flight['arrivalTime'] ?: 'TBA'}">08:30</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="flight-price">
+                                ₹<span th:text="${flight['price']}">5000</span>
+                            </div>
+                        </td>
+                        <td>
+                            <button type="button"
+                                    class="btn btn-success btn-sm"
+                                    th:onclick="|bookFlight('${flight['id']}')|">
+                                <i class="fas fa-credit-card me-2"></i>Book Now
+                            </button>
+
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+    // Set minimum date to today for flight search
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.getElementById('dateInput');
+        if (dateInput) {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.min = today;
+            if (!dateInput.value) {
+                dateInput.value = today;
+            }
+        }
+
+        // Add loading animation to buttons on form submit
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function() {
+                const submitBtn = this.querySelector('button[type="submit"]');
+                if (submitBtn && !submitBtn.classList.contains('btn-danger')) {
+                    submitBtn.innerHTML = '<div class="spinner me-2"></div>Processing...';
+                    submitBtn.disabled = true;
+                }
+            });
+        });
+
+        // Add hover effects to cards
+        document.querySelectorAll('.glass-card, .flight-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-8px)';
+            });
+
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    });
+
+    // Enhanced autocomplete with better styling and error handling
+    async function fetchSuggestions(inputId, suggestionBoxId) {
+        const input = document.getElementById(inputId);
+        const suggestionBox = document.getElementById(suggestionBoxId);
+
+        if (!input || !suggestionBox) {
+            console.error(`Elements not found: ${inputId}, ${suggestionBoxId}`);
+            return;
+        }
+
+        let debounceTimer;
+        let currentRequest = null;
+
+        input.addEventListener("input", async function() {
+            const query = this.value.trim();
+
+            // Clear previous timer and request
+            clearTimeout(debounceTimer);
+            if (currentRequest) {
+                currentRequest.abort();
+            }
+
+            // Clear suggestions if query is too short
+            if (query.length < 2) {
+                suggestionBox.innerHTML = "";
+                suggestionBox.style.display = 'none';
+                return;
+            }
+
+            // Show input as active
+            this.style.borderColor = '#667eea';
+
+            // Debounce API calls
+            debounceTimer = setTimeout(async () => {
+                try {
+                    suggestionBox.innerHTML = `
+                            <div class="suggestion-item text-center">
+                                <div class="spinner me-2"></div>
+                                Searching locations...
+                            </div>
+                        `;
+                    suggestionBox.style.display = 'block';
+
+                    // Create AbortController for this request
+                    const controller = new AbortController();
+                    currentRequest = controller;
+
+                    const response = await fetch(`/flights/locations?keyword=${encodeURIComponent(query)}`, {
+                        signal: controller.signal
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+
+                    const data = await response.json();
+                    suggestionBox.innerHTML = "";
+
+                    if (data && data.data && Array.isArray(data.data)) {
+                        if (data.data.length === 0) {
+                            suggestionBox.innerHTML = `
+                                    <div class="suggestion-item text-muted text-center">
+                                        <i class="fas fa-search me-2"></i>
+                                        No locations found for "${query}"
+                                    </div>
+                                `;
+                            return;
+                        }
+
+                        data.data.forEach(location => {
+                            const option = document.createElement("button");
+                            option.className = "suggestion-item";
+                            option.innerHTML = `
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-map-marker-alt me-3 text-primary"></i>
+                                        <div>
+                                            <div class="fw-bold">${location.name || 'Unknown Location'}</div>
+                                            ${location.iataCode ? `<small class="text-muted">${location.iataCode}</small>` : ''}
+                                        </div>
+                                    </div>
+                                `;
+
+                            option.addEventListener('click', function(e) {
+                                e.preventDefault();
+                                input.value = location.iataCode || location.name || '';
+                                suggestionBox.innerHTML = "";
+                                suggestionBox.style.display = 'none';
+                                input.style.borderColor = '#28a745';
+
+                                // Add success animation
+                                input.style.transform = 'scale(1.02)';
+                                setTimeout(() => {
+                                    input.style.transform = 'scale(1)';
+                                }, 200);
+                            });
+
+                            suggestionBox.appendChild(option);
+                        });
+                    } else {
+                        suggestionBox.innerHTML = `
+                                <div class="suggestion-item text-danger text-center">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Invalid response format
+                                </div>
+                            `;
+                    }
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        return; // Request was cancelled, ignore
+                    }
+
+                    console.error("Error fetching locations:", error);
+                    suggestionBox.innerHTML = `
+                            <div class="suggestion-item text-danger text-center">
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                                Error: ${error.message}
+                            </div>
+                        `;
+                } finally {
+                    currentRequest = null;
+                }
+            }, 300); // 300ms debounce
+        });
+
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!input.contains(event.target) && !suggestionBox.contains(event.target)) {
+                suggestionBox.innerHTML = "";
+                suggestionBox.style.display = 'none';
+                input.style.borderColor = '';
+            }
+        });
+
+        // Handle keyboard navigation
+        let selectedIndex = -1;
+        input.addEventListener('keydown', function(e) {
+            const suggestions = suggestionBox.querySelectorAll('.suggestion-item');
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                selectedIndex = Math.min(selectedIndex + 1, suggestions.length - 1);
+                updateSelection(suggestions);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                selectedIndex = Math.max(selectedIndex - 1, -1);
+                updateSelection(suggestions);
+            } else if (e.key === 'Enter' && selectedIndex >= 0) {
+                e.preventDefault();
+                suggestions[selectedIndex].click();
+            } else if (e.key === 'Escape') {
+                suggestionBox.innerHTML = "";
+                suggestionBox.style.display = 'none';
+                selectedIndex = -1;
+            }
+        });
+
+        function updateSelection(suggestions) {
+            suggestions.forEach((item, index) => {
+                if (index === selectedIndex) {
+                    item.style.background = 'rgba(102, 126, 234, 0.2)';
+                    item.style.color = '#667eea';
+                } else {
+                    item.style.background = '';
+                    item.style.color = '';
+                }
+            });
+        }
+    }
+
+    // Enable autocomplete on both fields
+    fetchSuggestions("originInput", "originSuggestions");
+    fetchSuggestions("destinationInput", "destinationSuggestions");
+
+    // Enhanced flight booking function with better UX
+    async function bookFlight(flightId) {
+        if (!flightId) {
+            showNotification('Invalid flight ID', 'error');
+            return;
+        }
+
+        const button = event.target;
+        const originalHTML = button.innerHTML;
+
+        try {
+            // Show loading state with animation
+            button.innerHTML = '<div class="spinner me-2"></div>Processing...';
+            button.disabled = true;
+            button.style.transform = 'scale(0.95)';
+
+// Step 1: Create Razorpay order
+            const response = await fetch(`/api/flights/bookings/create?flightId=${encodeURIComponent(flightId)}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            });
+
+// Read the response body only once
+            const contentType = response.headers.get("content-type");
+            let data;
+
+            if (contentType && contentType.includes("application/json")) {
+                data = await response.json();
+            } else {
+                const text = await response.text();
+                throw new Error(`Expected JSON but got: ${text}`);
+            }
+
+// Check for HTTP errors
+            if (!response.ok) {
+                throw new Error(data.message || `HTTP ${response.status}: ${response.statusText}`);
+            }
+
+            console.log("Booking response:", data);
+
+// Validate response
+            if (!data.razorpayKey || !data.orderId || !data.amount) {
+                throw new Error("Invalid response: missing payment data");
+            }
+
+// Now continue with Razorpay checkout…
+
+
+            // Step 2: Configure Razorpay with enhanced options
+            const options = {
+                key: data.razorpayKey,
+                amount: Math.round(data.amount * 100), // Convert to paise
+                currency: data.currency || 'INR',
+                name: "Wanderlust Travel",
+                description: `Flight Booking - ${flightId}`,
+                image: "/favicon.ico", // Add your logo here
+                order_id: data.orderId,
+                handler: async function(paymentResult) {
+                    try {
+                        showNotification('Payment successful! Confirming booking...', 'success');
+
+                        // Step 3: Confirm payment
+                        const confirmResponse = await fetch('/flights/confirm', {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                bookingId: data.bookingId,
+                                razorpay_payment_id: paymentResult.razorpay_payment_id,
+                                razorpay_order_id: paymentResult.razorpay_order_id,
+                                razorpay_signature: paymentResult.razorpay_signature
+                            })
+                        });
+
+                        if (confirmResponse.ok) {
+                            showNotification('🎉 Booking confirmed successfully!', 'success');
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 2000);
+                        } else {
+                            const errorText = await confirmResponse.text();
+                            throw new Error(`Payment verification failed: ${errorText}`);
+                        }
+                    } catch (confirmError) {
+                        console.error("Payment confirmation error:", confirmError);
+                        showNotification(`Payment confirmation failed: ${confirmError.message}`, 'error');
+                    }
+                },
+                prefill: {
+                    name: "Traveler", // You might want to get this from the server
+                    email: "traveler@wanderlust.com",
+                    contact: "9999999999"
+                },
+                theme: {
+                    color: "#667eea",
+                    backdrop_color: "rgba(102, 126, 234, 0.1)"
+                },
+                modal: {
+                    ondismiss: function() {
+                        // Reset button when payment modal is closed
+                        resetButton();
+                        showNotification('Payment cancelled', 'warning');
+                    },
+                    animation: true,
+                    confirm_close: true
+                },
+                retry: {
+                    enabled: true,
+                    max_count: 3
+                }
+            };
+
+            // Step 4: Open Razorpay Checkout
+            const razorpay = new Razorpay(options);
+
+            razorpay.on('payment.failed', function(response) {
+                console.error('Payment failed:', response.error);
+                showNotification(`Payment failed: ${response.error.description}`, 'error');
+                resetButton();
+            });
+
+            razorpay.open();
+
+        } catch (error) {
+            console.error("Booking error:", error);
+            showNotification(`Booking failed: ${error.message}`, 'error');
+            resetButton();
+        }
+
+        function resetButton() {
+            button.innerHTML = originalHTML;
+            button.disabled = false;
+            button.style.transform = '';
+        }
+    }
+
+    // Enhanced notification system
+    function showNotification(message, type = 'info') {
+        // Remove existing notifications
+        document.querySelectorAll('.floating-notification').forEach(n => n.remove());
+
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type === 'error' ? 'danger' : type} floating-notification`;
+        notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                min-width: 300px;
+                animation: slideInRight 0.5s ease;
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            `;
+
+        const icon = type === 'success' ? 'check-circle' :
+            type === 'error' ? 'exclamation-circle' :
+                type === 'warning' ? 'exclamation-triangle' : 'info-circle';
+
+        notification.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-${icon} me-3"></i>
+                    <div>${message}</div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" onclick="this.parentElement.parentElement.remove()"></button>
+                </div>
+            `;
+
+        document.body.appendChild(notification);
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.style.animation = 'slideOutRight 0.5s ease';
+                setTimeout(() => notification.remove(), 500);
+            }
+        }, 5000);
+    }
+
+    // Add slide animations
+    const style = document.createElement('style');
+    style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    opacity: 0;
+                    transform: translateX(100%);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+
+            @keyframes slideOutRight {
+                from {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+                to {
+                    opacity: 0;
+                    transform: translateX(100%);
+                }
+            }
+        `;
+    document.head.appendChild(style);
+
+    // Add smooth scroll behavior
+    document.documentElement.style.scrollBehavior = 'smooth';
+
+    // Add intersection observer for animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    // Observe all cards for animation
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.glass-card, .search-section').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+    });
+</script>
+
+</body>
+</html>
